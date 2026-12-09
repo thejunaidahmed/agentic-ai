@@ -1,0 +1,101 @@
+import express from "express";
+import { GoogleGenAI } from "@google/genai";
+import { ChatGoogle } from "@langchain/google";
+
+import dotenv from "dotenv";
+dotenv.config();
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.json());
+
+
+// *Gemini SDK
+// const ai = new GoogleGenAI({
+//     apiKey: process.env.GEMINI_API_KEY,
+// });
+
+
+// *Streams
+// const main = async () => {
+//   const response = await ai.models.generateContentStream({
+//     model: "gemini-3.5-flash-lite",
+//     contents: "Hello",
+//     stream: true,
+//   })
+//   for await (const chunk of response) {
+//     console.log(chunk.text);
+//   }
+// }
+// main();
+
+
+// *By Default
+// const main = async () => {
+//   const response = await ai.models.generateContent({
+//     model: "gemini-3.5-flash-lite",
+//     contents: "Hello",
+//   })
+//   console.log(response.text);
+// }
+// main();
+
+
+
+// *Project -> (Simple Chatbot)
+// app.post("/chat", async (req, res) => {
+//   try {
+//     const { prompt } = req.body;
+
+//     const response = await ai.interactions.create({
+//       model: "gemini-3.5-flash-lite",
+//       input: prompt
+//     });
+
+//     res.status(200).json({
+//       response: response.output_text
+//     });
+
+//   } catch (error) {
+//     console.error("Error processing request:", error);
+//     res.status(500).json({ error: "An error occurred while processing the request." });
+//   }
+// })
+
+
+
+// *LangChain
+
+const model = new ChatGoogle({
+  model: "gemini-3.5-flash-lite",
+  temperature: 0.7,
+  maxOutputTokens: 100,
+});
+
+app.post("/chat", async (req, res) => { 
+  try {
+    const { prompt } = req.body;
+    const response = await model.invoke([
+      {
+        role: "system",
+        content: "You are Chatbot made by Junaid Ahmed"
+      },
+      {
+        role: "human",
+        content: prompt
+      }
+    ]);
+
+    res.status(200).json({ response: response.content });
+
+  } catch (error) {
+    console.error("Error processing request:", error);
+    res.status(500).json({ error: "An error occurred while processing the request."});
+  }
+})
+
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
