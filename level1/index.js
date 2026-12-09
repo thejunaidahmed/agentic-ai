@@ -1,6 +1,7 @@
 import express from "express";
 import { GoogleGenAI } from "@google/genai";
 import { ChatGoogle } from "@langchain/google";
+import { ChatGroq } from "@langchain/groq"
 
 import dotenv from "dotenv";
 dotenv.config();
@@ -67,6 +68,9 @@ app.use(express.json());
 
 // *LangChain
 
+
+//* 1) Gemini
+
 const model = new ChatGoogle({
   model: "gemini-3.5-flash-lite",
   temperature: 0.7,
@@ -89,6 +93,38 @@ app.post("/chat", async (req, res) => {
 
     res.status(200).json({ response: response.content });
 
+  } catch (error) {
+    console.error("Error processing request:", error);
+    res.status(500).json({ error: "An error occurred while processing the request."});
+  }
+})
+
+//* 2) Groq
+
+const llm = new ChatGroq({
+    model: "openai/gpt-oss-120b",
+    temperature: 0.7,
+    maxTokens: 100,
+})
+
+app.post("/groqChat", async (req, res) => { 
+  try {
+    const { prompt } = req.body;
+
+    const aiMsg = await llm.invoke([
+    {
+      role: "system",
+      content: "You are Junaid's Chatbot made by Junaid Ahmed",
+    },
+      {
+        role: "user",
+        content: prompt
+      },
+    ])
+
+    res.status(200).json({ response: aiMsg.content });
+
+    
   } catch (error) {
     console.error("Error processing request:", error);
     res.status(500).json({ error: "An error occurred while processing the request."});
